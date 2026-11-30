@@ -4,7 +4,7 @@
 
 - Be concise. Avoid unnecessary commentary.
 - Don't explain changes unless asked.
-- DO NOT add comments unless explicitly asked. Never remove existing comments.
+- DO NOT add comments unless explicitly asked.
 - When moving a file, always update all imports to point to the new location. Never leave the original file as a re-export shim.
 
 ## Code Style
