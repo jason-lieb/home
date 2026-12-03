@@ -1,14 +1,12 @@
 function __wt_worktree_branches
     git worktree list --porcelain 2>/dev/null \
         | string match -rg '^branch refs/heads/(.*)$' \
-        | string match -v main \
-        | string replace -r '^jl/' ''
+        | string match -v main
 end
 
 function __wt_local_branches
     git for-each-ref --format='%(refname:short)' refs/heads 2>/dev/null \
-        | string match -v main \
-        | string replace -r '^jl/' ''
+        | string match -v main
 end
 
 complete -c wt -f
