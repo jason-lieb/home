@@ -75,7 +75,12 @@ command_new() {
     if git show-ref --verify --quiet "refs/heads/$branch"; then
         git worktree add "$worktree_path" "$branch" >&2
     else
-        git worktree add "$worktree_path" -b "$branch" main >&2
+        if git fetch origin main >&2; then
+            git worktree add --no-track "$worktree_path" -b "$branch" origin/main >&2
+        else
+            echo "Could not fetch origin main; using local main" >&2
+            git worktree add "$worktree_path" -b "$branch" main >&2
+        fi
     fi
     echo "$worktree_path"
 }
