@@ -1,12 +1,12 @@
 ---
 name: clean-pr-commits
 description: Use when a PR branch has messy, incremental, or too many commits and needs to be reorganized into clean logical groupings. Use when the user wants to squash, reorganize, or clean up commits on a branch before merging. Also use when the user says things like "clean up my commits", "reorganize commits", "simplify PR history", or "rewrite commit history".
-argument-hint: 'Optional: target branch name (defaults to {current-branch}-clean)'
+argument-hint: 'Optional: backup branch name (defaults to {current-branch}-backup)'
 ---
 
 ## Clean PR Commits
 
-Reorganize a messy PR branch into clean, logically grouped commits. Creates a new branch with all the same changes but fewer, better-organized commits. Individual commits do not need to compile or pass tests — only the final state matters.
+Reorganize a messy PR branch into clean, logically grouped commits. Saves the original history to a backup branch, then rewrites the current branch in place with all the same changes but fewer, better-organized commits. Individual commits do not need to compile or pass tests — only the final state matters.
 
 ### Step 1 — Validate State
 
@@ -14,15 +14,15 @@ Reorganize a messy PR branch into clean, logically grouped commits. Creates a ne
 2. Identify the current branch name. If on `main`, stop — this skill requires being on a feature branch.
 3. Confirm there are commits ahead of `main` (`git log --oneline main..HEAD`). If none, stop — nothing to clean.
 
-### Step 2 — Determine Target Branch Name
+### Step 2 — Determine Backup Branch Name
 
 - If the user provided a branch name argument, use that.
-- Otherwise, use `{current-branch}-clean`.
-- If the target branch already exists, stop and ask the user whether to delete it or pick a different name.
+- Otherwise, use `{current-branch}-backup`.
+- If the backup branch already exists, stop and ask the user whether to delete it or pick a different name.
 
 ### Step 3 — Analyze the Changes
 
-Before creating the branch, understand what you're working with:
+Before rewriting the branch, understand what you're working with:
 
 1. Run `git diff main..HEAD --stat` to see all changed files and their magnitude.
 2. Run `git diff main..HEAD` to read the full diff.
@@ -53,19 +53,19 @@ Here's how I'd organize the commits:
 
 Wait for user approval or adjustments before proceeding.
 
-### Step 5 — Create the Clean Branch
+### Step 5 — Back Up and Reset the Branch
 
-Default approach — reset to `main` and rebuild all commits from scratch:
+Default approach — save the original history to the backup branch, then reset the current branch to `main` and rebuild all commits from scratch:
 ```bash
-git checkout -b {target-branch}
+git branch {backup-branch}
 git reset main
 ```
 
-This puts you on the new branch with all changes unstaged, ready to be re-committed in clean groups.
+This keeps you on the original branch with all changes unstaged, ready to be re-committed in clean groups.
 
 **If the user says not to reset main** (e.g., "don't reset main", "keep the first N commits"), it means they want to preserve some existing commits and only reorganize the work after them. In that case, identify the last commit they want to keep, then:
 ```bash
-git checkout -b {target-branch}
+git branch {backup-branch}
 git reset {last-commit-to-keep}
 ```
 
@@ -96,20 +96,20 @@ For each planned commit group:
 After all commits are made, verify:
 
 ```bash
-git diff {original-branch}..{target-branch}
+git diff {backup-branch}..HEAD
 ```
 
-This diff should be **empty** — the final state must be identical to the original branch. If noise-only changes were excluded, this diff will show those trivial differences; that is acceptable and expected.
+This diff should be **empty** — the final state must be identical to the backup branch. If noise-only changes were excluded, this diff will show those trivial differences; that is acceptable and expected.
 
 ### Step 7 — Present Results
 
 Show the user:
 
 1. `git log --oneline main..HEAD` — the new commit history
-2. Confirmation that the diff against the original branch is empty
+2. Confirmation that the diff against the backup branch is empty
 
 Remind the user:
 
-- The original branch is untouched and can be used as a backup
-- If satisfied, they can force-push the clean branch to the PR or rename it
-- The original branch can be deleted once they're confident in the result
+- The original history is saved on `{backup-branch}`; to undo, run `git reset --hard {backup-branch}`
+- If satisfied, they can update the PR with `git push --force-with-lease`
+- The backup branch can be deleted once they're confident in the result
