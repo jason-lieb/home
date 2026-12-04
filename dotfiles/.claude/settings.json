@@ -183,5 +183,9 @@
     "type": "command",
     "command": "npx ccstatusline@latest",
     "padding": 0
+  },
+  "attribution": {
+    "commit": "",
+    "pr": ""
   }
 }
