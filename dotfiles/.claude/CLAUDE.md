@@ -7,6 +7,16 @@
 - DO NOT add comments unless explicitly asked.
 - When moving a file, always update all imports to point to the new location. Never leave the original file as a re-export shim.
 
+## Editing Files
+
+- Change files with the Read and Edit/Write tools, not inline `python3`/`perl`/`sed` heredocs. Read a file before editing it.
+- For bulk mechanical changes across many files, write the script to the scratchpad and run it from there instead of inlining it in the command.
+
+## Shell
+
+- The Bash tool runs Homebrew bash 5 on macOS. Quote globs (`--include='*.ts'`) and prefer `rg` over `grep -r`.
+- macOS tools are BSD: use `sed -i ''`, no `\b` in sed, and no `timeout` or `shuf`. Use the Bash tool's timeout or `run_in_background` instead of `timeout`.
+
 ## Code Style
 
 - Use clear, descriptive names. Avoid abbreviations except well-known ones.
