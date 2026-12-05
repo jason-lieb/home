@@ -3,11 +3,14 @@ set -eu
 
 usage() {
     cat >&2 <<'EOF'
-Usage: wt <command> [branch-name]
+Usage: wt <command> [branch-name] [base]
 
 Commands:
   list           List worktrees with their branches
-  new <branch>   Create a worktree for the branch (or reuse an existing one) and print its path
+  new <branch> [base]
+                 Create a worktree for the branch (or reuse an existing one) and print its path.
+                 A new branch starts from base (default main): a local branch as it is,
+                 otherwise the fetched origin/<base>, otherwise any commit-ish.
   go <branch>    Print the path of the branch's worktree
   rm <branch>    Remove the branch's worktree
   open <branch>  Open the branch's worktree in GitHub Desktop
@@ -62,6 +65,20 @@ command_list() {
     '
 }
 
+resolve_base() {
+    base="$1"
+    if [ "$base" != main ] && git show-ref --verify --quiet "refs/heads/$base"; then
+        echo "$base"
+    elif git fetch origin "$base" >&2 2>/dev/null; then
+        echo "origin/$base"
+    elif git rev-parse --verify --quiet "$base^{commit}" >/dev/null; then
+        echo "Could not fetch origin $base; using local $base" >&2
+        echo "$base"
+    else
+        fail "Base not found: $base"
+    fi
+}
+
 command_new() {
     branch="$1"
     existing=$(worktree_find "$branch")
@@ -75,12 +92,8 @@ command_new() {
     if git show-ref --verify --quiet "refs/heads/$branch"; then
         git worktree add "$worktree_path" "$branch" >&2
     else
-        if git fetch origin main >&2; then
-            git worktree add --no-track "$worktree_path" -b "$branch" origin/main >&2
-        else
-            echo "Could not fetch origin main; using local main" >&2
-            git worktree add "$worktree_path" -b "$branch" main >&2
-        fi
+        start=$(resolve_base "${2:-main}")
+        git worktree add --no-track "$worktree_path" -b "$branch" "$start" >&2
     fi
     echo "$worktree_path"
 }
@@ -114,10 +127,15 @@ if [ "$1" = list ]; then
     exit
 fi
 
+if [ "$1" = new ]; then
+    [ $# -eq 2 ] || [ $# -eq 3 ] || usage
+    command_new "$2" "${3:-}"
+    exit
+fi
+
 [ $# -eq 2 ] || usage
 
 case "$1" in
-    new) command_new "$2" ;;
     go) command_go "$2" ;;
     rm) command_rm "$2" ;;
     open) command_open "$2" ;;

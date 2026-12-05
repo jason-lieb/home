@@ -20,4 +20,4 @@
 
 ## Git Worktrees
 
-- Manage worktrees with `wt`, not `git worktree` directly: `wt new <branch>` creates one in `~/code/.worktrees/<repo>/<branch minus jl/>` (or reuses an existing one anywhere) and prints its path; `wt go <branch>` prints an existing one's path; `wt rm <branch>` removes it; `wt list` lists them. `cd` into the printed path yourself.
+- Manage worktrees with `wt`, not `git worktree` directly: `wt new <branch>` creates one in `~/code/.worktrees/<repo>/<branch minus jl/>` (or reuses an existing one anywhere) and prints its path, starting a new branch from `origin/main` or an optional base (`wt new <branch> <base>`); `wt go <branch>` prints an existing one's path; `wt rm <branch>` removes it; `wt list` lists them. `cd` into the printed path yourself.
